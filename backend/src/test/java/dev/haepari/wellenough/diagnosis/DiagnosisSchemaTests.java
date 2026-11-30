@@ -132,7 +132,7 @@ class DiagnosisSchemaTests {
 		row.put("walking_minutes", 20);
 		row.put("sitting_minutes", 480);
 		row.put("strength_days", 1);
-		row.put("aerobic_verdict", "UNDER");
+		row.put("aerobic_verdict", "MET");
 		row.put("not_judgeable_reason", null);
 		row.put("converted_minutes", 170);
 		return row;
