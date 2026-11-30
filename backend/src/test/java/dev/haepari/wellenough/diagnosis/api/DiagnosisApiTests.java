@@ -173,6 +173,8 @@ class DiagnosisApiTests {
 			.content(MET_BODY));
 
 		assertThat(encoded).hasStatus(403);
+		assertThat(exchange(mvc.post().uri("/actuator/health/../../api/diagnoses").contentType(MediaType.APPLICATION_JSON)
+			.content(MET_BODY))).hasStatus(403);
 	}
 
 	@Test

@@ -7,10 +7,12 @@ import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
+import java.util.Set;
 import java.util.regex.Pattern;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
+import org.springframework.util.StringUtils;
 import org.springframework.web.filter.OncePerRequestFilter;
 import org.springframework.web.util.UrlPathHelper;
 
@@ -31,8 +33,9 @@ public class ApiRequestFilter extends OncePerRequestFilter {
 
 	private static final String CLIENT_IP_ATTRIBUTE = ApiRequestFilter.class.getName() + ".clientIp";
 
-	/** 배포 서비스(Railway)가 서버 상태를 확인하는 주소. */
-	private static final String HEALTH_PATH = "/actuator/health";
+	/** 배포 서비스(Railway)가 서버 상태를 확인하는 주소. 정확히 같은 주소만 비밀값 없이 통과한다. */
+	private static final Set<String> PUBLIC_PATHS = Set.of("/actuator/health", "/actuator/health/liveness",
+			"/actuator/health/readiness");
 
 	private static final Pattern IP_ADDRESS = Pattern.compile("[0-9A-Fa-f:.]{2,45}");
 
@@ -58,8 +61,8 @@ public class ApiRequestFilter extends OncePerRequestFilter {
 	 */
 	@Override
 	protected boolean shouldNotFilter(HttpServletRequest request) {
-		String path = UrlPathHelper.defaultInstance.getPathWithinApplication(request);
-		return path.equals(HEALTH_PATH) || path.startsWith(HEALTH_PATH + "/");
+		String path = StringUtils.cleanPath(UrlPathHelper.defaultInstance.getPathWithinApplication(request));
+		return PUBLIC_PATHS.contains(path);
 	}
 
 	@Override
