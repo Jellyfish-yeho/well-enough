@@ -61,6 +61,8 @@ class DiagnosisApiTests {
 		assertThat(result).bodyJson().extractingPath("$.aerobic.convertedMinutes").isEqualTo(170);
 		assertThat(result).bodyJson().extractingPath("$.aerobic.shortfallMinutes").isEqualTo(0);
 		assertThat(result).bodyJson().extractingPath("$.aerobic.targetMinutes").isEqualTo(150);
+		assertThat(result).bodyJson().extractingPath("$.aerobic.moderateMinutes").isEqualTo(50);
+		assertThat(result).bodyJson().extractingPath("$.aerobic.vigorousMinutes").isEqualTo(60);
 		assertThat(result).bodyJson().extractingPath("$.strength.met").isEqualTo(false);
 		assertThat(result).bodyJson().extractingPath("$.answers.walking.minutesPerDay").isEqualTo(20);
 		String setCookie = result.getResponse().getHeader(HttpHeaders.SET_COOKIE);
@@ -98,6 +100,7 @@ class DiagnosisApiTests {
 		assertThat(result).bodyJson().extractingPath("$.aerobic.verdict").isEqualTo("NOT_JUDGEABLE");
 		assertThat(result).bodyJson().extractingPath("$.aerobic.notJudgeableReason").isEqualTo("UNKNOWN_TIME");
 		assertThat(result).bodyJson().extractingPath("$.aerobic.convertedMinutes").isNull();
+		assertThat(result).bodyJson().extractingPath("$.aerobic.moderateMinutes").isNull();
 	}
 
 	@Test

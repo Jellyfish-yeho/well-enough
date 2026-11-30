@@ -27,7 +27,7 @@ public class WhoJudge {
 		if (!vigorous.canBeJudged() || !moderate.canBeJudged()) {
 			return new NotJudgeable(NotJudgeableReason.UNKNOWN_TIME);
 		}
-		int converted = weeklyMinutes(moderate) + weeklyMinutes(vigorous) * VIGOROUS_WEIGHT;
+		int converted = moderate.weeklyMinutes() + vigorous.weeklyMinutes() * VIGOROUS_WEIGHT;
 		return new Judged(converted, verdict(converted), shortfallMinutes(converted));
 	}
 
@@ -41,10 +41,6 @@ public class WhoJudge {
 	/** 기준까지 부족한 시간(분). 기준을 채웠으면 0. */
 	public static int shortfallMinutes(int convertedMinutes) {
 		return Math.max(0, TARGET_MINUTES_PER_WEEK - convertedMinutes);
-	}
-
-	private static int weeklyMinutes(CleanedActivity activity) {
-		return activity.days() * activity.minutesPerDay().getAsInt();
 	}
 
 	private static AerobicVerdict verdict(int convertedMinutes) {

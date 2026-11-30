@@ -1,6 +1,7 @@
 package dev.haepari.wellenough.diagnosis.api;
 
 import dev.haepari.wellenough.diagnosis.ActivityAnswer;
+import dev.haepari.wellenough.diagnosis.AerobicBreakdown;
 import dev.haepari.wellenough.diagnosis.AerobicResult;
 import dev.haepari.wellenough.diagnosis.AerobicResult.Judged;
 import dev.haepari.wellenough.diagnosis.AerobicResult.NotJudgeable;
@@ -9,6 +10,7 @@ import dev.haepari.wellenough.diagnosis.StrengthResult;
 import dev.haepari.wellenough.diagnosis.SurveyAnswers;
 import dev.haepari.wellenough.diagnosis.WhoJudge;
 import java.time.Instant;
+import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.UUID;
 
@@ -17,7 +19,7 @@ public record DiagnosisResponse(UUID id, Instant createdAt, Answers answers, Aer
 
 	static DiagnosisResponse from(Diagnosis diagnosis) {
 		return new DiagnosisResponse(diagnosis.id(), diagnosis.createdAt(), Answers.from(diagnosis.answers()),
-				Aerobic.from(diagnosis.aerobic()), Strength.from(diagnosis.strength()));
+				Aerobic.from(diagnosis.aerobic(), AerobicBreakdown.of(diagnosis.answers())), Strength.from(diagnosis.strength()));
 	}
 
 	private static Integer nullable(OptionalInt value) {
@@ -47,16 +49,20 @@ public record DiagnosisResponse(UUID id, Instant createdAt, Answers answers, Aer
 	 * @param convertedMinutes 중간정도 강도로 환산한 주간 시간. 판정 불가이면 {@code null}
 	 * @param shortfallMinutes 기준까지 부족한 시간. 판정 불가이면 {@code null}
 	 * @param notJudgeableReason 판정 불가 이유. 판정했으면 {@code null}
+	 * @param moderateMinutes 정리 규칙을 적용한 중간정도 활동 주간 시간. 판정 불가이면 {@code null}
+	 * @param vigorousMinutes 정리 규칙을 적용한 격렬한 활동 주간 시간(환산 전). 판정 불가이면 {@code null}
 	 */
 	public record Aerobic(String verdict, Integer convertedMinutes, Integer shortfallMinutes,
-			String notJudgeableReason, int targetMinutes) {
+			String notJudgeableReason, int targetMinutes, Integer moderateMinutes, Integer vigorousMinutes) {
 
-		static Aerobic from(AerobicResult result) {
+		static Aerobic from(AerobicResult result, Optional<AerobicBreakdown> breakdown) {
+			Integer moderate = breakdown.map(AerobicBreakdown::moderateMinutes).orElse(null);
+			Integer vigorous = breakdown.map(AerobicBreakdown::vigorousMinutes).orElse(null);
 			return switch (result) {
 				case Judged judged -> new Aerobic(judged.verdict().name(), judged.convertedMinutes(),
-						judged.shortfallMinutes(), null, WhoJudge.TARGET_MINUTES_PER_WEEK);
+						judged.shortfallMinutes(), null, WhoJudge.TARGET_MINUTES_PER_WEEK, moderate, vigorous);
 				case NotJudgeable notJudgeable -> new Aerobic("NOT_JUDGEABLE", null, null,
-						notJudgeable.reason().name(), WhoJudge.TARGET_MINUTES_PER_WEEK);
+						notJudgeable.reason().name(), WhoJudge.TARGET_MINUTES_PER_WEEK, null, null);
 			};
 		}
 

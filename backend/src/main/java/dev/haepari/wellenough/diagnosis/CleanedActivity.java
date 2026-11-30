@@ -23,4 +23,12 @@ public record CleanedActivity(int days, OptionalInt minutesPerDay) {
 		return minutesPerDay.isPresent();
 	}
 
+	/**
+	 * 주간 시간(분) = 일수 × 하루 시간.
+	 * @throws java.util.NoSuchElementException 시간을 모를 때. 먼저 {@link #canBeJudged()}로 확인한다
+	 */
+	public int weeklyMinutes() {
+		return days * minutesPerDay.getAsInt();
+	}
+
 }
