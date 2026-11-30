@@ -2,7 +2,7 @@
 
 WHO 2020 신체활동 가이드라인으로 지난 7일 운동량을 진단하고, 부족분을 채우는 주간 플랜과 주간 리포트를 주는 웹서비스입니다.
 
-> 현재 상태: 기획과 디자인을 마치고 개발을 준비하고 있습니다.
+> 현재 상태: 진단(설문 → 판정 → 결과)을 만들었고, 배포를 준비하고 있습니다.
 
 ## 주요 기능
 
@@ -16,10 +16,11 @@ WHO 2020 신체활동 가이드라인으로 지난 7일 운동량을 진단하�
 
 | 영역 | 선택 |
 | --- | --- |
-| 프론트엔드 | Next.js (TypeScript), Vercel |
-| 백엔드 | Spring Boot, Railway |
-| DB | PostgreSQL, Railway |
-| 테스트·리뷰 | JUnit, Vitest, Playwright, GitHub Actions, CodeRabbit |
+| 프론트엔드 | Next.js (TypeScript), next-intl, CSS Modules, Vercel |
+| 백엔드 | Spring Boot (Java), JdbcClient, Railway |
+| DB | PostgreSQL 18, Flyway, Railway |
+| 보안 | 요청마다 nonce를 쓰는 CSP, 프록시 비밀값, 요청 횟수 제한, Cloudflare Turnstile |
+| 테스트·리뷰 | JUnit, Testcontainers, Vitest, Playwright, axe, GitHub Actions, CodeRabbit |
 
 ## 레포 구조
 
@@ -99,6 +100,22 @@ npm run dev
 | `npm run typecheck` | 타입 검사 |
 | `npm run test:run` | 단위 테스트 1회 실행 |
 | `npm run build` | 배포용 빌드 |
+| `npm run test:e2e` | 화면 동작 테스트 (아래 참고) |
+
+프론트는 레포 루트의 `.env`에서 백엔드 주소와 비밀값을 읽습니다.
+
+### 5. 화면 동작 테스트 (Playwright)
+
+DB와 백엔드를 켠 상태에서 실행합니다. 프론트는 운영 빌드로 띄워서 실제 배포와 같은 보안 헤더로 확인합니다.
+
+```bash
+cd frontend
+npx playwright install chromium   # 처음 한 번
+npm run build
+npm run test:e2e
+```
+
+키보드만으로 진단을 끝까지 하는지, 접근성 자동 검사(axe, WCAG 2.2 AA 규칙)에 걸리는 것이 없는지 확인합니다. PR마다 GitHub Actions의 `e2e` 작업에서도 실행됩니다.
 
 ## 문서
 

@@ -59,3 +59,86 @@ jobs:
             backend/*.gradle
             backend/gradle/wrapper/gradle-wrapper.properties
       - run: ./gradlew build --console=plain
+
+  # 랜딩 → 설문 → 결과 화면 동작 테스트(Playwright). 실제 백엔드와 PostgreSQL을 띄워서 확인한다.
+  # Turnstile은 Cloudflare 공식 테스트 키(항상 통과)를 쓴다.
+  e2e:
+    name: e2e
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_DB: well_enough
+          POSTGRES_USER: well_enough
+          POSTGRES_PASSWORD: ci_only
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U well_enough -d well_enough"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    env:
+      BACKEND_PROXY_SECRET: ci_proxy_secret
+      BACKEND_URL: http://localhost:8080
+      TURNSTILE_SECRET_KEY: 1x0000000000000000000000000000000AA
+      NEXT_PUBLIC_TURNSTILE_SITE_KEY: 1x00000000000000000000AA
+      NEXT_TELEMETRY_DISABLED: 1
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 25
+          cache: gradle
+          cache-dependency-path: |
+            backend/*.gradle
+            backend/gradle/wrapper/gradle-wrapper.properties
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: frontend/package.json
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: 백엔드 실행
+        working-directory: backend
+        env:
+          SPRING_DATASOURCE_URL: jdbc:postgresql://localhost:5432/well_enough
+          SPRING_DATASOURCE_USERNAME: well_enough
+          SPRING_DATASOURCE_PASSWORD: ci_only
+          APP_ANONYMOUS_ID_SECURE_COOKIE: "false"
+        run: |
+          ./gradlew bootJar --console=plain
+          nohup java -jar build/libs/backend-0.0.1-SNAPSHOT.jar > backend.log 2>&1 &
+          for i in $(seq 1 60); do
+            curl -sf http://localhost:8080/actuator/health && exit 0
+            sleep 2
+          done
+          cat backend.log
+          exit 1
+
+      - name: 프론트 빌드
+        working-directory: frontend
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+          npm run build
+
+      - name: 화면 동작 테스트
+        working-directory: frontend
+        run: npm run test:e2e
+
+      - name: 실패 기록 올리기
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: e2e-report
+          path: |
+            frontend/playwright-report/
+            frontend/test-results/
+            backend/backend.log
+          retention-days: 7

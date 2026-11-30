@@ -1,0 +1,16 @@
+.status {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--spacing-lg);
+  padding-top: var(--spacing-3xl);
+}
+
+.status h1 {
+  font-family: var(--font-family-serif);
+  font-size: 1.25rem;
+}
+
+.status p {
+  color: var(--color-text-secondary);
+}
