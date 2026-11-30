@@ -77,6 +77,14 @@ cd backend
 
 헬스 체크: `GET /actuator/health`
 
+### DB 구조 변경
+
+DB 구조는 Flyway 마이그레이션 파일로만 바꿉니다. 백엔드를 시작하면 아직 적용하지 않은 파일이 순서대로 실행됩니다.
+
+- 위치: `backend/src/main/resources/db/migration`
+- 이름: `V{번호}__{설명}.sql` (예: `V2__add_user.sql`)
+- 이미 적용된 파일은 고치지 않고, 새 번호의 파일을 추가합니다.
+
 ### 4. 프론트엔드
 
 ```bash
