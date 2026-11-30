@@ -16,10 +16,11 @@ WHO 2020 신체활동 가이드라인으로 지난 7일 운동량을 진단하�
 
 | 영역 | 선택 |
 | --- | --- |
-| 프론트엔드 | Next.js (TypeScript), Vercel |
-| 백엔드 | Spring Boot, Railway |
-| DB | PostgreSQL, Railway |
-| 테스트·리뷰 | JUnit, Vitest, Playwright, GitHub Actions, CodeRabbit |
+| 프론트엔드 | Next.js (TypeScript), next-intl, CSS Modules, Vercel |
+| 백엔드 | Spring Boot (Java), JdbcClient, Railway |
+| DB | PostgreSQL 18, Flyway, Railway |
+| 보안 | 요청마다 nonce를 쓰는 CSP, 프록시 비밀값, 요청 횟수 제한, Cloudflare Turnstile |
+| 테스트·리뷰 | JUnit, Testcontainers, Vitest, Playwright, axe, GitHub Actions, CodeRabbit |
 
 ## 레포 구조
 
