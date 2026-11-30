@@ -12,7 +12,7 @@ public sealed interface AerobicResult {
 	record Judged(int convertedMinutes, AerobicVerdict verdict, int shortfallMinutes) implements AerobicResult {
 	}
 
-	record NotJudgeable() implements AerobicResult {
+	record NotJudgeable(NotJudgeableReason reason) implements AerobicResult {
 	}
 
 }

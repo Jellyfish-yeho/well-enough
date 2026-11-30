@@ -32,7 +32,8 @@ class HealthEndpointTests {
 
 	@Test
 	void otherActuatorEndpointsAreNotExposed() {
-		assertThat(mvc.get().uri("/actuator/env")).hasStatus(HttpStatus.NOT_FOUND);
+		assertThat(mvc.get().uri("/actuator/env").header("X-Proxy-Secret", "test-proxy-secret"))
+			.hasStatus(HttpStatus.NOT_FOUND);
 	}
 
 }

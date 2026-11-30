@@ -10,3 +10,10 @@ management:
   endpoint:
     health:
       show-details: never
+
+# 비밀값은 환경변수로만 넣는다. 값이 없으면 백엔드가 시작하지 않는다.
+app:
+  proxy:
+    secret: ${BACKEND_PROXY_SECRET:}
+  turnstile:
+    secret-key: ${TURNSTILE_SECRET_KEY:}

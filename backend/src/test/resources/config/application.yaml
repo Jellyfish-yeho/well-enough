@@ -1,0 +1,10 @@
+# 테스트 전용 설정.
+# classpath:/config/application.yaml은 기본 application.yaml과 함께 읽히고, 같은 키는 이 파일이 이긴다.
+app:
+  proxy:
+    secret: test-proxy-secret
+  turnstile:
+    secret-key: test-turnstile-secret
+  rate-limit:
+    per-anonymous-id: 3
+    per-ip: 5

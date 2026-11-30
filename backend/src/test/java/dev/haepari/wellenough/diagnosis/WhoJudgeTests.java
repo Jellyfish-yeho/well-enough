@@ -44,14 +44,14 @@ class WhoJudgeTests {
 	void doesNotJudgeWhenVigorousIsUnknown() {
 		AerobicResult result = judge.judgeAerobic(CleanedActivity.unknown(2), CleanedActivity.of(7, 180));
 
-		assertThat(result).isEqualTo(new NotJudgeable());
+		assertThat(result).isEqualTo(new NotJudgeable(NotJudgeableReason.UNKNOWN_TIME));
 	}
 
 	@Test
 	void doesNotJudgeWhenModerateIsUnknown() {
 		AerobicResult result = judge.judgeAerobic(CleanedActivity.of(7, 180), CleanedActivity.unknown(2));
 
-		assertThat(result).isEqualTo(new NotJudgeable());
+		assertThat(result).isEqualTo(new NotJudgeable(NotJudgeableReason.UNKNOWN_TIME));
 	}
 
 	@ParameterizedTest(name = "근력 {0}일 -> {1}")

@@ -9,3 +9,7 @@ spring:
     password: ${POSTGRES_PASSWORD}
 server:
   port: ${BACKEND_PORT}
+app:
+  anonymous-id:
+    # 로컬은 http라서 Secure 쿠키를 끈다.
+    secure-cookie: false
