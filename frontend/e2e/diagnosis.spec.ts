@@ -198,3 +198,16 @@ test("robots.txt는 API와 결과 화면을 수집하지 않게 한다", async (
   expect(body).toContain("Disallow: /api/");
   expect(body).toContain("Disallow: /ko/result/");
 });
+
+test("언어 대체 링크는 화면별 절대 주소다", async ({ page }) => {
+  await page.goto("/ko/about");
+
+  await expect(page.locator('link[rel="alternate"][hreflang="en"]')).toHaveAttribute(
+    "href",
+    "https://well-enough.haepari.dev/en/about",
+  );
+  await expect(page.locator('link[rel="alternate"][hreflang="ko"]')).toHaveAttribute(
+    "href",
+    "https://well-enough.haepari.dev/ko/about",
+  );
+});

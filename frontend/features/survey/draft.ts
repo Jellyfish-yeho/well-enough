@@ -11,7 +11,7 @@ export interface Draft {
   answers: SurveyAnswers;
 }
 
-export function loadDraft(storage: Storage | undefined = safeSessionStorage()): Draft {
+export function loadDraft(storage: Storage | null = safeSessionStorage()): Draft {
   const empty: Draft = { step: STEPS[0], answers: {} };
   try {
     const raw = storage?.getItem(KEY);
@@ -26,15 +26,21 @@ export function loadDraft(storage: Storage | undefined = safeSessionStorage()): 
   }
 }
 
-export function saveDraft(draft: Draft, storage: Storage | undefined = safeSessionStorage()): void {
+/** @returns 실제로 저장했는지. 저장소가 막혀 있으면 false */
+export function saveDraft(draft: Draft, storage: Storage | null = safeSessionStorage()): boolean {
+  if (!storage) {
+    return false;
+  }
   try {
-    storage?.setItem(KEY, JSON.stringify(draft));
+    storage.setItem(KEY, JSON.stringify(draft));
+    return true;
   } catch {
     // 저장 공간이 없거나 막혀 있어도 설문은 계속할 수 있다.
+    return false;
   }
 }
 
-export function clearDraft(storage: Storage | undefined = safeSessionStorage()): void {
+export function clearDraft(storage: Storage | null = safeSessionStorage()): void {
   try {
     storage?.removeItem(KEY);
   } catch {
@@ -42,11 +48,11 @@ export function clearDraft(storage: Storage | undefined = safeSessionStorage()):
   }
 }
 
-function safeSessionStorage(): Storage | undefined {
+function safeSessionStorage(): Storage | null {
   try {
-    return typeof window === "undefined" ? undefined : window.sessionStorage;
+    return typeof window === "undefined" ? null : window.sessionStorage;
   } catch {
-    return undefined;
+    return null;
   }
 }
 
@@ -84,4 +90,19 @@ function isTimeAnswer(value: unknown): value is SurveyAnswers["vigorousTime"] {
     (answer.minutes as number) >= 0 &&
     (answer.minutes as number) <= 1440
   );
+}
+
+/** 이 브라우저에서 임시 저장을 쓸 수 있는지. 막혀 있으면 새로고침 후 답이 남지 않는다. */
+export function isDraftStorageAvailable(storage: Storage | null = safeSessionStorage()): boolean {
+  if (!storage) {
+    return false;
+  }
+  try {
+    const probe = `${KEY}.probe`;
+    storage.setItem(probe, "1");
+    storage.removeItem(probe);
+    return true;
+  } catch {
+    return false;
+  }
 }

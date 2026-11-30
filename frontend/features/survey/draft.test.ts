@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { clearDraft, loadDraft, saveDraft } from "./draft";
+import { clearDraft, isDraftStorageAvailable, loadDraft, saveDraft } from "./draft";
 
 function memoryStorage(): Storage {
   const data = new Map<string, string>();
@@ -58,7 +58,20 @@ describe("임시 저장", () => {
     storage.setItem("well-enough.survey.v1", "{not json");
 
     expect(loadDraft(storage).answers).toEqual({});
-    expect(loadDraft(undefined).answers).toEqual({});
-    expect(() => saveDraft({ step: "vigorousDays", answers: {} }, undefined)).not.toThrow();
+    expect(loadDraft(null).answers).toEqual({});
+    expect(() => saveDraft({ step: "vigorousDays", answers: {} }, null)).not.toThrow();
+    expect(saveDraft({ step: "vigorousDays", answers: {} }, null)).toBe(false);
+    expect(saveDraft({ step: "vigorousDays", answers: {} }, storage)).toBe(true);
   });
+});
+
+test("임시 저장을 쓸 수 있는지 미리 안다", () => {
+  const blocked = {
+    setItem: () => {
+      throw new DOMException("blocked", "SecurityError");
+    },
+  } as unknown as Storage;
+
+  expect(isDraftStorageAvailable(null)).toBe(false);
+  expect(isDraftStorageAvailable(blocked)).toBe(false);
 });

@@ -5,12 +5,13 @@ import { useTranslations } from "next-intl";
 import { type FormEvent, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import button from "@/components/ui/button.module.css";
 import { DaysQuestion } from "./DaysQuestion";
-import { type Draft, clearDraft, loadDraft, saveDraft } from "./draft";
+import { type Draft, clearDraft, isDraftStorageAvailable, loadDraft, saveDraft } from "./draft";
 import { formatDuration } from "./duration";
 import {
   ACTIVITY_TIME_STEPS,
   STEPS,
   type StepId,
+  type SurveyAnswers,
   answerDays,
   isActivityTimeStep,
   isAnswered,
@@ -62,7 +63,9 @@ function SurveyForm({ locale, siteKey, nonce }: Props) {
   const reviewRef = useRef<HTMLHeadingElement>(null);
   const turnstileRef = useRef<TurnstileHandle>(null);
   const isFirstStep = useRef(true);
-  const pendingSubmit = useRef<boolean | null>(null);
+  // 토큰을 기다리는 동안 보관하는 제출 내용. 제출을 누른 순간의 답을 그대로 보낸다.
+  const pendingSubmit = useRef<{ dailyTotalConfirmed: boolean; answers: SurveyAnswers } | null>(null);
+  const [answersKept] = useState(() => isDraftStorageAvailable());
   const verificationFailed = useRef(false);
 
   const { step, answers } = draft;
@@ -120,9 +123,9 @@ function SurveyForm({ locale, siteKey, nonce }: Props) {
       verificationFailed.current = false;
     }
     if (nextToken && pendingSubmit.current !== null) {
-      const dailyTotalConfirmed = pendingSubmit.current;
+      const pending = pendingSubmit.current;
       pendingSubmit.current = null;
-      void submit(dailyTotalConfirmed, nextToken);
+      void submit(pending.dailyTotalConfirmed, nextToken, pending.answers);
     }
   }
 
@@ -134,7 +137,11 @@ function SurveyForm({ locale, siteKey, nonce }: Props) {
     }
   }
 
-  async function submit(dailyTotalConfirmed: boolean, verifiedToken: string | null = token) {
+  async function submit(
+    dailyTotalConfirmed: boolean,
+    verifiedToken: string | null = token,
+    submittedAnswers: SurveyAnswers = answers,
+  ) {
     if (!verifiedToken && verificationFailed.current) {
       // 확인 위젯이 실패한 상태다. 토큰이 오지 않으므로 기다리지 않고 안내한다(위젯 아래에 새로고침 버튼이 있다).
       setError(t("verification.failed"));
@@ -144,11 +151,11 @@ function SurveyForm({ locale, siteKey, nonce }: Props) {
     setError(null);
     if (!verifiedToken) {
       // 확인 위젯이 아직 준비 중이다. 토큰이 오면 handleToken이 이어서 보낸다.
-      pendingSubmit.current = dailyTotalConfirmed;
+      pendingSubmit.current = { dailyTotalConfirmed, answers: submittedAnswers };
       return;
     }
     const result = await submitDiagnosis({
-      ...toDiagnosisAnswers(answers),
+      ...toDiagnosisAnswers(submittedAnswers),
       dailyTotalConfirmed,
       turnstileToken: verifiedToken,
     });
@@ -222,7 +229,10 @@ function SurveyForm({ locale, siteKey, nonce }: Props) {
             {submitting ? t("submitting") : t("review.confirm")}
           </button>
         </div>
-        <Turnstile ref={turnstileRef} siteKey={siteKey} nonce={nonce} onToken={handleToken} onError={handleVerificationError} />
+        <Turnstile ref={turnstileRef} siteKey={siteKey} nonce={nonce} onToken={handleToken}
+          onError={handleVerificationError}
+          answersKept={answersKept}
+        />
       </section>
     );
   }
@@ -298,7 +308,10 @@ function SurveyForm({ locale, siteKey, nonce }: Props) {
         />
       )}
 
-      {isLastStep && <Turnstile ref={turnstileRef} siteKey={siteKey} nonce={nonce} onToken={handleToken} onError={handleVerificationError} />}
+      {isLastStep && <Turnstile ref={turnstileRef} siteKey={siteKey} nonce={nonce} onToken={handleToken}
+          onError={handleVerificationError}
+          answersKept={answersKept}
+        />}
 
       {error && (
         <p className={styles.error} role="alert">

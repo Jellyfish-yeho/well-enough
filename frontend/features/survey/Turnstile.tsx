@@ -29,6 +29,8 @@ interface Props {
   onToken: (token: string | null) => void;
   /** 위젯을 불러오지 못했거나 확인에 실패했다. */
   onError?: () => void;
+  /** 새로고침해도 답이 남는지(임시 저장을 쓸 수 있는지). 안내 문구를 고른다. */
+  answersKept: boolean;
 }
 
 /**
@@ -37,7 +39,7 @@ interface Props {
  *
  * @see https://developers.cloudflare.com/turnstile/get-started/client-side-rendering/
  */
-export const Turnstile = forwardRef<TurnstileHandle, Props>(function Turnstile({ siteKey, nonce, onToken, onError }, ref) {
+export const Turnstile = forwardRef<TurnstileHandle, Props>(function Turnstile({ siteKey, nonce, onToken, onError, answersKept }, ref) {
   const t = useTranslations("survey.verification");
   const containerRef = useRef<HTMLDivElement>(null);
   const widgetIdRef = useRef<string | null>(null);
@@ -108,9 +110,9 @@ export const Turnstile = forwardRef<TurnstileHandle, Props>(function Turnstile({
       {failed && (
         <div className={styles.unknownBox}>
           <p className={styles.error} role="alert">
-            {t("failed")}
+            {t("failed")} {answersKept ? t("answersKept") : t("answersLost")}
           </p>
-          {/* 스크립트 로드에 실패하면 같은 페이지에서는 다시 불러오지 않는다. 답은 임시 저장돼 있어 새로고침해도 남는다. */}
+          {/* 스크립트 로드에 실패하면 같은 페이지에서는 다시 불러오지 않는다. 임시 저장을 쓸 수 있으면 새로고침해도 답이 남는다. */}
           <button type="button" className={styles.linkButton} onClick={() => window.location.reload()}>
             {t("retry")}
           </button>

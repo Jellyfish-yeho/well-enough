@@ -30,6 +30,8 @@ export async function generateMetadata({ params }: LayoutProps<"/[locale]">): Pr
   }
   const t = await getTranslations({ locale, namespace: "meta" });
   return {
+    // 언어 대체 링크 같은 상대 주소를 절대 주소로 바꾸는 기준. 미리보기 배포 등에서는 SITE_URL로 바꾼다.
+    metadataBase: new URL(process.env.SITE_URL ?? "https://well-enough.haepari.dev"),
     title: t("title"),
     description: t("description"),
   };

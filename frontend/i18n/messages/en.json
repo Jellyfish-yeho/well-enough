@@ -91,8 +91,10 @@
     "verification": {
       "label": "Automated submission check",
       "loading": "Preparing the automated submission check…",
-      "failed": "The automated submission check failed. Your answers stay saved if you reload.",
-      "retry": "Reload and try again"
+      "failed": "The automated submission check failed.",
+      "retry": "Reload and try again",
+      "answersKept": "Your answers stay saved if you reload.",
+      "answersLost": "This browser blocks temporary storage, so you will need to answer again after reloading."
     },
     "errors": {
       "rateLimited": "Too many checks in a short time. Please try again in {minutes, plural, one {# minute} other {# minutes}}.",
