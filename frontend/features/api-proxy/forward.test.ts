@@ -92,8 +92,10 @@ describe("forwardToBackend", () => {
     const backend = backendReturning(new Response("{}"));
 
     const response = await forwardToBackend(post("x".repeat(16 * 1024 + 1)), ["diagnoses"], CONFIG, backend);
+    const declared = await forwardToBackend(post("{}", { "content-length": "999999" }), ["diagnoses"], CONFIG, backend);
 
     expect(response.status).toBe(413);
+    expect(declared.status).toBe(413);
     expect(backend).not.toHaveBeenCalled();
   });
 

@@ -48,6 +48,11 @@ export async function forwardToBackend(
 
   let body: string | undefined;
   if (request.method === "POST") {
+    // 본문을 읽기 전에 크기를 먼저 본다. 큰 요청을 메모리에 올리지 않는다.
+    const declaredLength = Number(request.headers.get("content-length") ?? "0");
+    if (declaredLength > MAX_BODY_BYTES) {
+      return problem(413);
+    }
     body = await request.text();
     if (new TextEncoder().encode(body).byteLength > MAX_BODY_BYTES) {
       return problem(413);
