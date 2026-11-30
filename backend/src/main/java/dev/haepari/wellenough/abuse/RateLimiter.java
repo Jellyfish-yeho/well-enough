@@ -20,7 +20,11 @@ public class RateLimiter {
 	/** 기억하는 키가 이 수를 넘으면 오래된 기록을 지운다. 메모리가 끝없이 늘지 않게 한다. */
 	private static final int PURGE_THRESHOLD = 10_000;
 
+	private static final Duration PURGE_INTERVAL = Duration.ofMinutes(1);
+
 	private final ConcurrentHashMap<String, Deque<Instant>> hits = new ConcurrentHashMap<>();
+
+	private final AtomicReference<Instant> lastPurge = new AtomicReference<>();
 
 	private final Duration window;
 
@@ -53,9 +57,15 @@ public class RateLimiter {
 		if (retryAfter.get() != null) {
 			throw new RateLimitExceededException(retryAfter.get());
 		}
-		if (hits.size() > PURGE_THRESHOLD) {
+		if (hits.size() > PURGE_THRESHOLD && claimPurge(now)) {
 			purge(windowStart);
 		}
+	}
+
+	/** 전체 정리는 비용이 크므로 1분에 한 번, 한 스레드만 한다. */
+	private boolean claimPurge(Instant now) {
+		Instant last = lastPurge.get();
+		return (last == null || !now.isBefore(last.plus(PURGE_INTERVAL))) && lastPurge.compareAndSet(last, now);
 	}
 
 	int trackedKeys() {

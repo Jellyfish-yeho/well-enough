@@ -100,6 +100,23 @@ class RateLimiterTests {
 	}
 
 	@Test
+	void purgesAgainAfterInterval() {
+		for (int i = 0; i <= 10_000; i++) {
+			limiter.acquire("old-" + i, 1);
+		}
+		clock.advance(Duration.ofHours(2));
+		limiter.acquire("a", 1);
+		assertThat(limiter.trackedKeys()).isEqualTo(1);
+
+		for (int i = 0; i <= 10_000; i++) {
+			limiter.acquire("again-" + i, 1);
+		}
+		clock.advance(Duration.ofHours(2));
+		limiter.acquire("b", 1);
+		assertThat(limiter.trackedKeys()).isEqualTo(1);
+	}
+
+	@Test
 	void retryAfterIsAtLeastOneSecond() {
 		assertThat(new RateLimitExceededException(Duration.ofMillis(10)).retryAfter()).isEqualTo(Duration.ofSeconds(1));
 		assertThat(new RateLimitExceededException(Duration.ofMillis(1500)).retryAfter())

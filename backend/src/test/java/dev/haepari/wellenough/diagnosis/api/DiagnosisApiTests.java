@@ -274,8 +274,11 @@ class DiagnosisApiTests {
 	}
 
 	@Test
-	void rejectsMalformedId() {
-		assertThat(exchange(get("not-a-uuid").cookie(cookie(UUID.randomUUID())))).hasStatus(400);
+	void rejectsMalformedId() throws Exception {
+		MvcTestResult result = exchange(get("not-a-uuid").cookie(cookie(UUID.randomUUID())));
+
+		assertThat(result).hasStatus(400);
+		assertThat(result.getResponse().getContentAsString()).doesNotContain("not-a-uuid");
 	}
 
 	// 격렬 1일×500분, 중간 1일×500분 → 하루 합계 1000분

@@ -50,13 +50,17 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
 		return handleExceptionInternal(exception, problem, headers, status, request);
 	}
 
-	/** 잘못된 JSON, 지원하지 않는 메서드처럼 Spring이 처리한 오류에도 code를 붙인다. */
+	/**
+	 * 잘못된 JSON, 형식이 틀린 주소 값처럼 Spring이 처리한 오류에도 code를 붙인다.
+	 * Spring의 기본 detail에는 보낸 값이 들어갈 수 있어서 지운다.
+	 */
 	@Override
 	protected ResponseEntity<Object> handleExceptionInternal(Exception exception, Object body, HttpHeaders headers,
 			HttpStatusCode status, WebRequest request) {
 		if (body instanceof ProblemDetail problem
 				&& (problem.getProperties() == null || !problem.getProperties().containsKey(CODE))) {
 			problem.setProperty(CODE, codeFor(status));
+			problem.setDetail(null);
 		}
 		return super.handleExceptionInternal(exception, body, headers, status, request);
 	}
