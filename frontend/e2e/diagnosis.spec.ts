@@ -144,3 +144,17 @@ test("보안 헤더를 붙인다", async ({ request }) => {
   expect(headers["x-content-type-options"]).toBe("nosniff");
   expect(headers["x-powered-by"]).toBeUndefined();
 });
+
+test("근거 안내, 영어, 다크 모드 화면도 접근성 검사를 통과한다", async ({ page }) => {
+  await page.goto("/ko/about");
+  await expect(page.getByRole("heading", { level: 1, name: "계산 근거와 개인정보" })).toBeVisible();
+  await expect(page.getByText(/브라우저 익명 ID/)).toBeVisible();
+  await expectNoAxeViolations(page);
+
+  await page.emulateMedia({ colorScheme: "dark" });
+  for (const path of ["/ko", "/en", "/en/about", "/ko/diagnosis"]) {
+    await page.goto(path);
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+    await expectNoAxeViolations(page);
+  }
+});
