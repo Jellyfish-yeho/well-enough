@@ -11,30 +11,36 @@ import dev.haepari.wellenough.diagnosis.AerobicResult.NotJudgeable;
  */
 public class WhoJudge {
 
-	private static final int MIN_MINUTES_PER_WEEK = 150;
+	/** 유산소 권장량 하한(중간정도 강도 기준, 주당 분). */
+	public static final int TARGET_MINUTES_PER_WEEK = 150;
+
+	/** 근력운동 권장 일수(주당). */
+	public static final int TARGET_STRENGTH_DAYS = 2;
 
 	private static final int MAX_RECOMMENDED_MINUTES_PER_WEEK = 300;
 
 	private static final int VIGOROUS_WEIGHT = 2;
 
-	private static final int MIN_STRENGTH_DAYS = 2;
-
 	private static final int DAYS_PER_WEEK = 7;
 
 	public AerobicResult judgeAerobic(CleanedActivity vigorous, CleanedActivity moderate) {
 		if (!vigorous.canBeJudged() || !moderate.canBeJudged()) {
-			return new NotJudgeable();
+			return new NotJudgeable(NotJudgeableReason.UNKNOWN_TIME);
 		}
 		int converted = weeklyMinutes(moderate) + weeklyMinutes(vigorous) * VIGOROUS_WEIGHT;
-		int shortfall = Math.max(0, MIN_MINUTES_PER_WEEK - converted);
-		return new Judged(converted, verdict(converted), shortfall);
+		return new Judged(converted, verdict(converted), shortfallMinutes(converted));
 	}
 
 	public StrengthResult judgeStrength(int days) {
 		if (days < 0 || days > DAYS_PER_WEEK) {
 			throw new IllegalArgumentException("days must be between 0 and 7: " + days);
 		}
-		return new StrengthResult(days, days >= MIN_STRENGTH_DAYS);
+		return new StrengthResult(days, days >= TARGET_STRENGTH_DAYS);
+	}
+
+	/** 기준까지 부족한 시간(분). 기준을 채웠으면 0. */
+	public static int shortfallMinutes(int convertedMinutes) {
+		return Math.max(0, TARGET_MINUTES_PER_WEEK - convertedMinutes);
 	}
 
 	private static int weeklyMinutes(CleanedActivity activity) {
@@ -42,7 +48,7 @@ public class WhoJudge {
 	}
 
 	private static AerobicVerdict verdict(int convertedMinutes) {
-		if (convertedMinutes < MIN_MINUTES_PER_WEEK) {
+		if (convertedMinutes < TARGET_MINUTES_PER_WEEK) {
 			return AerobicVerdict.UNDER;
 		}
 		if (convertedMinutes <= MAX_RECOMMENDED_MINUTES_PER_WEEK) {

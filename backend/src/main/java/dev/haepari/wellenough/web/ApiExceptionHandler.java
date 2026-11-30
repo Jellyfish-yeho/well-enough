@@ -1,0 +1,53 @@
+package dev.haepari.wellenough.web;
+
+import java.util.List;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatusCode;
+import org.springframework.http.ProblemDetail;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.context.request.WebRequest;
+import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
+
+/**
+ * API 오류를 Problem Details(RFC 9457) 형식으로 바꾼다.
+ * 입력값이나 내부 정보(스택 트레이스, SQL)는 응답에 넣지 않는다.
+ */
+@RestControllerAdvice
+public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
+
+	static final String CODE = "code";
+
+	@ExceptionHandler
+	ResponseEntity<ProblemDetail> handleApiException(ApiException exception) {
+		ProblemDetail problem = ProblemDetail.forStatus(exception.status());
+		problem.setTitle(exception.getMessage());
+		problem.setProperty(CODE, exception.code());
+		exception.properties().forEach(problem::setProperty);
+		HttpHeaders headers = new HttpHeaders();
+		if (exception instanceof RetryableException retryable) {
+			headers.set(HttpHeaders.RETRY_AFTER, Long.toString(retryable.retryAfter().toSeconds()));
+		}
+		return ResponseEntity.status(exception.status()).headers(headers).body(problem);
+	}
+
+	@Override
+	protected ResponseEntity<Object> handleMethodArgumentNotValid(MethodArgumentNotValidException exception,
+			HttpHeaders headers, HttpStatusCode status, WebRequest request) {
+		ProblemDetail problem = exception.getBody();
+		problem.setProperty(CODE, "VALIDATION_FAILED");
+		// 어떤 칸이 잘못됐는지만 알린다. 보낸 값은 되돌려주지 않는다.
+		List<String> fields = exception.getBindingResult()
+			.getFieldErrors()
+			.stream()
+			.map(error -> error.getField())
+			.distinct()
+			.sorted()
+			.toList();
+		problem.setProperty("fields", fields);
+		return handleExceptionInternal(exception, problem, headers, status, request);
+	}
+
+}
