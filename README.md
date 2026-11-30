@@ -120,6 +120,7 @@ npm run test:e2e
 ## 문서
 
 - [PRD](docs/PRD.md)
+- [배포 안내](docs/DEPLOY.md)
 - [디자인 토큰](design/tokens.css)
 
 ## 출처와 라이선스

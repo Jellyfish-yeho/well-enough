@@ -1,6 +1,19 @@
 spring:
   application:
     name: well-enough
+  datasource:
+    hikari:
+      # Railway Serverless: DB 연결이 열려 있으면 서버가 잠들지 않는다.
+      # 쉬는 연결은 1분 뒤 닫고(0개까지), 요청이 오면 다시 연다.
+      minimum-idle: 0
+      idle-timeout: 60000
+      maximum-pool-size: 5
+      # DB에 연결하지 못할 때 30초(기본값)까지 기다리지 않고 5초 만에 실패한다.
+      connection-timeout: 5000
+
+server:
+  # Railway는 PORT 환경변수로 포트를 알려준다. 없으면 8080.
+  port: ${PORT:8080}
 
 management:
   endpoints:
