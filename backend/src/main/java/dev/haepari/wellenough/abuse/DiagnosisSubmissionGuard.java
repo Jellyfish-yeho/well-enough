@@ -1,6 +1,5 @@
 package dev.haepari.wellenough.abuse;
 
-import java.util.Optional;
 import java.util.UUID;
 import org.springframework.stereotype.Component;
 
@@ -17,10 +16,13 @@ public class DiagnosisSubmissionGuard {
 		this.properties = properties;
 	}
 
-	/** @throws RateLimitExceededException 같은 IP나 같은 익명 ID가 너무 많이 보냈을 때 */
-	public void checkRateLimit(String clientIp, Optional<UUID> anonymousId) {
+	/**
+	 * 첫 진단(아직 쿠키가 없을 때)도 새로 줄 익명 ID로 센다.
+	 * @throws RateLimitExceededException 같은 IP나 같은 익명 ID가 너무 많이 보냈을 때
+	 */
+	public void checkRateLimit(String clientIp, UUID anonymousId) {
 		rateLimiter.acquire("ip:" + clientIp, properties.perIp());
-		anonymousId.ifPresent(id -> rateLimiter.acquire("anonymous-id:" + id, properties.perAnonymousId()));
+		rateLimiter.acquire("anonymous-id:" + anonymousId, properties.perAnonymousId());
 	}
 
 }

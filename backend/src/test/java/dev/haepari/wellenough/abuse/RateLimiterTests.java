@@ -8,6 +8,9 @@ import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneOffset;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.Test;
 
 class RateLimiterTests {
@@ -67,6 +70,33 @@ class RateLimiterTests {
 		limiter.acquire("new", 1);
 
 		assertThat(limiter.trackedKeys()).isEqualTo(1);
+	}
+
+	@Test
+	void neverAllowsMoreThanLimitWhileForgettingOldKeys() throws Exception {
+		for (int i = 0; i <= 10_000; i++) {
+			limiter.acquire("old-" + i, 1);
+		}
+		clock.advance(Duration.ofHours(2));
+		AtomicInteger allowed = new AtomicInteger();
+		try (ExecutorService executor = Executors.newFixedThreadPool(8)) {
+			for (int i = 0; i < 2_000; i++) {
+				int n = i;
+				executor.submit(() -> {
+					try {
+						limiter.acquire(n % 2 == 0 ? "hot" : "other-" + n, 50);
+						if (n % 2 == 0) {
+							allowed.incrementAndGet();
+						}
+					}
+					catch (RateLimitExceededException ignored) {
+						// 기대한 거절
+					}
+				});
+			}
+		}
+
+		assertThat(allowed).hasValue(50);
 	}
 
 	@Test

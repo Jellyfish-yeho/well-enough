@@ -11,7 +11,6 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import java.net.URI;
-import java.util.Optional;
 import java.util.UUID;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -53,12 +52,11 @@ class DiagnosisController {
 	@PostMapping
 	ResponseEntity<DiagnosisResponse> create(@Valid @RequestBody DiagnosisRequest request,
 			HttpServletRequest httpRequest, HttpServletResponse httpResponse) {
-		Optional<UUID> existingId = anonymousIdCookie.resolve(httpRequest);
+		UUID anonymousId = anonymousIdCookie.resolve(httpRequest).orElseGet(UUID::randomUUID);
 		String clientIp = ApiRequestFilter.clientIp(httpRequest);
-		guard.checkRateLimit(clientIp, existingId);
+		guard.checkRateLimit(clientIp, anonymousId);
 		DiagnosisEvaluation evaluation = service.evaluate(request.toAnswers(), request.confirmsDailyTotal());
 		humanVerifier.verify(request.turnstileToken(), clientIp);
-		UUID anonymousId = existingId.orElseGet(UUID::randomUUID);
 		Diagnosis diagnosis = service.save(anonymousId, evaluation);
 		anonymousIdCookie.write(httpResponse, anonymousId);
 		return ResponseEntity.created(URI.create("/api/diagnoses/" + diagnosis.id()))

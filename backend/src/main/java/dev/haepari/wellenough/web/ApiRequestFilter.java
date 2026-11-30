@@ -12,9 +12,10 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
+import org.springframework.web.util.UrlPathHelper;
 
 /**
- * /api 요청의 입구.
+ * 모든 요청의 입구(헬스 체크 제외).
  * <ul>
  * <li>프론트 프록시가 보낸 비밀값이 맞을 때만 통과시킨다. 백엔드 주소를 직접 부르는 요청은 거절한다.</li>
  * <li>비밀값이 맞을 때만 프록시가 알려준 사용자 IP({@code X-Client-IP})를 믿는다.</li>
@@ -29,6 +30,9 @@ public class ApiRequestFilter extends OncePerRequestFilter {
 	public static final String CLIENT_IP_HEADER = "X-Client-IP";
 
 	private static final String CLIENT_IP_ATTRIBUTE = ApiRequestFilter.class.getName() + ".clientIp";
+
+	/** 배포 서비스(Railway)가 서버 상태를 확인하는 주소. */
+	private static final String HEALTH_PATH = "/actuator/health";
 
 	private static final Pattern IP_ADDRESS = Pattern.compile("[0-9A-Fa-f:.]{2,45}");
 
@@ -47,9 +51,15 @@ public class ApiRequestFilter extends OncePerRequestFilter {
 		return ip != null ? ip.toString() : request.getRemoteAddr();
 	}
 
+	/**
+	 * 헬스 체크만 비밀값 없이 통과시키고, 나머지는 모두 검사한다.
+	 * "/api로 시작하는 주소만 검사"처럼 막을 대상을 고르면, /%61pi 같은 인코딩된 주소가 검사를 건너뛸 수 있다.
+	 * 경로는 Spring MVC와 같은 규칙으로 디코딩해서 비교한다.
+	 */
 	@Override
 	protected boolean shouldNotFilter(HttpServletRequest request) {
-		return !request.getRequestURI().startsWith("/api/");
+		String path = UrlPathHelper.defaultInstance.getPathWithinApplication(request);
+		return path.equals(HEALTH_PATH) || path.startsWith(HEALTH_PATH + "/");
 	}
 
 	@Override

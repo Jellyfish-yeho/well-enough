@@ -168,6 +168,33 @@ class DiagnosisApiTests {
 	}
 
 	@Test
+	void rejectsEncodedPathThatSkipsProxyCheck() {
+		MvcTestResult encoded = exchange(mvc.post().uri("/%61pi/diagnoses").contentType(MediaType.APPLICATION_JSON)
+			.content(MET_BODY));
+
+		assertThat(encoded).hasStatus(403);
+	}
+
+	@Test
+	void malformedRequestStillHasCode() {
+		assertThat(submit("{\"vigorous\":", null, newIp())).bodyJson().extractingPath("$.code").isEqualTo("BAD_REQUEST");
+		assertThat(exchange(get("not-a-uuid").cookie(cookie(UUID.randomUUID())))).bodyJson()
+			.extractingPath("$.code")
+			.isEqualTo("BAD_REQUEST");
+	}
+
+	@Test
+	void countsFirstSubmissionTowardsIssuedAnonymousId() {
+		MvcTestResult first = submit(MET_BODY, null, newIp());
+		UUID issued = UUID.fromString(first.getResponse().getCookie(AnonymousIdCookie.NAME).getValue());
+		for (int i = 0; i < 2; i++) {
+			assertThat(submit(MET_BODY, issued, newIp())).hasStatus(201);
+		}
+
+		assertThat(submit(MET_BODY, issued, newIp())).hasStatus(429);
+	}
+
+	@Test
 	void doesNotSaveWhenHumanVerificationFails() {
 		UUID anonymousId = UUID.randomUUID();
 		doThrow(new HumanVerificationFailedException()).when(humanVerifier).verify(eq("token"), anyString());

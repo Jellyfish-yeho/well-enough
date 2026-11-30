@@ -50,4 +50,27 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
 		return handleExceptionInternal(exception, problem, headers, status, request);
 	}
 
+	/** 잘못된 JSON, 지원하지 않는 메서드처럼 Spring이 처리한 오류에도 code를 붙인다. */
+	@Override
+	protected ResponseEntity<Object> handleExceptionInternal(Exception exception, Object body, HttpHeaders headers,
+			HttpStatusCode status, WebRequest request) {
+		if (body instanceof ProblemDetail problem
+				&& (problem.getProperties() == null || !problem.getProperties().containsKey(CODE))) {
+			problem.setProperty(CODE, codeFor(status));
+		}
+		return super.handleExceptionInternal(exception, body, headers, status, request);
+	}
+
+	private static String codeFor(HttpStatusCode status) {
+		return switch (status.value()) {
+			case 400 -> "BAD_REQUEST";
+			case 404 -> "NOT_FOUND";
+			case 405 -> "METHOD_NOT_ALLOWED";
+			case 406 -> "NOT_ACCEPTABLE";
+			case 413 -> "PAYLOAD_TOO_LARGE";
+			case 415 -> "UNSUPPORTED_MEDIA_TYPE";
+			default -> status.is4xxClientError() ? "CLIENT_ERROR" : "SERVER_ERROR";
+		};
+	}
+
 }
