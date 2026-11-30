@@ -1,0 +1,183 @@
+{
+  "meta": {
+    "title": "Well Enough | Did you move enough?",
+    "description": "Check in about a minute whether your activity in the last 7 days met the WHO guideline.",
+    "surveyTitle": "Check | Well Enough",
+    "resultTitle": "Your result | Well Enough",
+    "aboutTitle": "Method and privacy | Well Enough"
+  },
+  "common": {
+    "appName": "Well Enough",
+    "skipToContent": "Skip to main content",
+    "notMedicalAdvice": "This is not medical advice.",
+    "audience": "For adults aged 18–64. Recommendations may differ during pregnancy, after childbirth, or with chronic conditions."
+  },
+  "header": {
+    "home": "Well Enough home",
+    "language": "Language",
+    "themeDark": "Dark"
+  },
+  "duration": {
+    "minutes": "{minutes} min",
+    "hours": "{hours} hr",
+    "hoursMinutes": "{hours} hr {minutes} min"
+  },
+  "landing": {
+    "title": "Did you move enough?",
+    "lead": "Check in about a minute whether your activity in the last 7 days met the WHO guideline.",
+    "factsLabel": "About the check",
+    "factDuration": "About 1 minute",
+    "factQuestions": "8 questions",
+    "factNoLogin": "No sign-in",
+    "start": "Start",
+    "about": "How it is calculated (WHO 2020, IPAQ)"
+  },
+  "survey": {
+    "title": "Check",
+    "surveyName": "International Physical Activity Questionnaire (IPAQ)",
+    "progress": "Question {current} of {total}",
+    "back": "Back",
+    "next": "Next",
+    "submit": "See result",
+    "submitting": "Calculating…",
+    "restart": "Start over",
+    "definitions": {
+      "vigorous": "Vigorous physical activities refer to activities that take hard physical effort and make you breathe much harder than normal.",
+      "moderate": "Moderate activities refer to activities that take moderate physical effort and make you breathe somewhat harder than normal.",
+      "tenMinutes": "Think only about those physical activities that you did for at least 10 minutes at a time.",
+      "walking": "This includes at work and at home, walking to travel from place to place, and any other walking that you have done solely for recreation, sport, exercise, or leisure.",
+      "sitting": "Include time spent at work, at home, while doing course work and during leisure time. This may include time spent sitting at a desk, visiting friends, reading, or sitting or lying down to watch television.",
+      "strength": "This question was added by this service to check the WHO muscle-strengthening guideline."
+    },
+    "questions": {
+      "vigorousDays": "During the last 7 days, on how many days did you do vigorous physical activities like heavy lifting, digging, aerobics, or fast bicycling?",
+      "vigorousTime": "How much time did you usually spend doing vigorous physical activities on one of those days?",
+      "moderateDays": "During the last 7 days, on how many days did you do moderate physical activities like carrying light loads, bicycling at a regular pace, or doubles tennis? Do not include walking.",
+      "moderateTime": "How much time did you usually spend doing moderate physical activities on one of those days?",
+      "walkingDays": "During the last 7 days, on how many days did you walk for at least 10 minutes at a time?",
+      "walkingTime": "How much time did you usually spend walking on one of those days?",
+      "sittingTime": "During the last 7 days, how much time did you spend sitting on a week day?",
+      "strengthDays": "During the last 7 days, on how many days did you do muscle-strengthening activities that work your major muscles, such as weight training, bodyweight exercises, or resistance band exercises?"
+    },
+    "days": {
+      "legend": "Days",
+      "option": "{count, plural, one {# day} other {# days}}",
+      "required": "Please choose the number of days.",
+      "skipNotice": "If you choose 0 days, the time question is skipped."
+    },
+    "time": {
+      "presets": "Common answers",
+      "custom": "Enter time",
+      "hours": "hours",
+      "minutes": "minutes",
+      "perDay": "per day",
+      "unknown": "Don’t know/Not sure",
+      "unknownNudge": "A rough guess is fine. Choosing the closest value makes your result more accurate.",
+      "stillUnknown": "I still don’t know",
+      "unknownSelected": "You answered “Don’t know”. This activity will be marked as not judgeable.",
+      "enterInstead": "Enter time instead",
+      "required": "Please enter a time or choose “Don’t know/Not sure”.",
+      "invalid": "Please enter a whole number of 0 or more.",
+      "tooLong": "A day has 24 hours. Please enter 24 hours or less.",
+      "largeHours": "Is {hours} hours a day correct? If you meant minutes, use the minutes field."
+    },
+    "review": {
+      "title": "Please check your answers",
+      "body": "Vigorous activity, moderate activity, and walking add up to {total} a day. IPAQ does not calculate totals over 16 hours a day.",
+      "fix": "Let me fix it",
+      "confirm": "That’s right",
+      "confirmNote": "If you confirm, the aerobic result will be saved as not judgeable."
+    },
+    "verification": {
+      "label": "Automated submission check",
+      "loading": "Preparing the automated submission check…",
+      "failed": "The automated submission check failed. Please try again in a moment."
+    },
+    "errors": {
+      "rateLimited": "Too many checks in a short time. Please try again in {minutes, plural, one {# minute} other {# minutes}}.",
+      "unavailable": "We can’t calculate your result right now. Please try again in a moment.",
+      "invalid": "We couldn’t read your answers. Please start the check again.",
+      "network": "The connection was lost. Please check your internet connection and try again."
+    }
+  },
+  "result": {
+    "title": "Your result",
+    "diagnosedAt": "Checked on {date} · last 7 days",
+    "aerobicHeading": "Aerobic activity",
+    "verdict": {
+      "UNDER": "Aerobic: below",
+      "MET": "Aerobic: met",
+      "PLUS": "Aerobic: above",
+      "NOT_JUDGEABLE": "Aerobic: not judgeable"
+    },
+    "headline": {
+      "UNDER": "{minutes} min short of the guideline",
+      "MET": "You met the WHO guideline",
+      "PLUS": "You went beyond the guideline, with extra health benefits",
+      "NOT_JUDGEABLE": "Your aerobic activity can’t be judged"
+    },
+    "notJudgeable": {
+      "UNKNOWN_TIME": "You answered that you don’t know the time for vigorous or moderate activity, so it can’t be calculated. Try again with a rough estimate.",
+      "DAILY_TOTAL_EXCEEDED": "Your daily total is over 16 hours, which IPAQ does not calculate."
+    },
+    "converted": "Moderate-equivalent {converted} min / guideline {target} min",
+    "gaugeLabel": "Moderate-equivalent {converted} minutes. Guideline {target} minutes, above guideline {plus} minutes.",
+    "gaugeTarget": "{minutes} min (guideline)",
+    "gaugePlus": "{minutes} min (above)",
+    "formula": "Moderate {moderate} min + vigorous {vigorous} min × 2",
+    "formulaNote": "One minute of vigorous activity counts as two minutes of moderate activity.",
+    "strengthHeading": "Muscle strengthening",
+    "strength": "{days, plural, one {# day} other {# days}} / guideline {target} days a week",
+    "strengthMet": "Met",
+    "strengthUnder": "Below",
+    "referenceHeading": "For reference (not judged)",
+    "walking": "Walking",
+    "walkingValue": "{days, plural, one {# day} other {# days}} a week, {duration} a day",
+    "walkingUnknownTime": "{days, plural, one {# day} other {# days}} a week, time unknown",
+    "sitting": "Sitting on a week day",
+    "sittingValue": "{duration} a day",
+    "none": "None",
+    "unknown": "Don’t know",
+    "again": "Check again",
+    "about": "How it is calculated",
+    "disclaimer": "This is not medical advice. Sources: WHO 2020 guidelines on physical activity, International Physical Activity Questionnaire (IPAQ)"
+  },
+  "about": {
+    "title": "Method and privacy",
+    "criteriaHeading": "Guideline",
+    "criteria": "We use the WHO 2020 recommendation for adults aged 18–64: 150–300 minutes of moderate activity or 75–150 minutes of vigorous activity a week, or a combination of both, plus muscle-strengthening activities on 2 or more days a week.",
+    "criteriaLink": "WHO guidelines",
+    "verdictHeading": "Results",
+    "verdictUnder": "Below: under 150 moderate-equivalent minutes",
+    "verdictMet": "Met: 150–300 minutes",
+    "verdictPlus": "Above: over 300 minutes. WHO notes additional health benefits beyond 300 minutes.",
+    "formulaHeading": "Calculation",
+    "formula": "Moderate-equivalent minutes = moderate minutes + vigorous minutes × 2",
+    "formulaNote": "This ratio is derived by this service from WHO presenting 150 moderate minutes and 75 vigorous minutes as equivalent. Walking and sitting are shown for reference only.",
+    "cleaningHeading": "Data cleaning",
+    "cleaning1": "If the daily total is over 16 hours, we ask you to check your answers.",
+    "cleaning2": "Less than 10 minutes a day counts as 0.",
+    "cleaning3": "Each activity counts up to 3 hours a day.",
+    "cleaningSource": "IPAQ data processing guidelines (2005)",
+    "surveyHeading": "Questionnaire",
+    "survey": "We use the 7 questions of the IPAQ short form as written, plus one question on muscle strengthening. IPAQ is licensed under CC BY 4.0.",
+    "surveyLink": "IPAQ website",
+    "privacyHeading": "What we collect",
+    "privacyAnswers": "Your answers and results",
+    "privacyAnonymousId": "Anonymous browser ID: a random number stored in a cookie on your first check. It is not linked to your name or email. It keeps comparison statistics from counting the same person twice. The cookie lasts 400 days after your last check.",
+    "privacyIp": "IP address: used only to block too many checks in a short time. It is not stored.",
+    "servicesHeading": "External services",
+    "servicesTurnstile": "Cloudflare Turnstile: blocks automated submissions.",
+    "back": "Home"
+  },
+  "notFound": {
+    "title": "Page not found",
+    "body": "The address may have changed, or the check was done in another browser. Results can only be viewed in the browser where the check was done.",
+    "home": "Home"
+  },
+  "error": {
+    "title": "Something went wrong",
+    "body": "Please try again in a moment.",
+    "retry": "Try again"
+  }
+}

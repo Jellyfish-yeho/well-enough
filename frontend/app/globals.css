@@ -1,3 +1,23 @@
+@import "./tokens.css";
+
+/*
+ * 공통 스타일. 색·간격·모서리는 tokens.css(Figma 변수와 동기화)만 쓴다.
+ * 폰트: Display·Title은 Noto Serif KR, 나머지는 Noto Sans KR (layout.tsx에서 불러온다).
+ */
+
+:root {
+  color-scheme: light;
+  --font-family-sans: var(--font-sans), system-ui, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --font-family-serif: var(--font-serif), "Apple SD Gothic Neo", "Malgun Gothic", serif;
+  --content-width: 560px;
+  --focus-ring: 3px solid var(--color-brand-primary);
+  --touch-target: 48px;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+}
+
 *,
 *::before,
 *::after {
@@ -6,6 +26,99 @@
   padding: 0;
 }
 
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
 body {
+  min-height: 100vh;
+  background: var(--color-bg-page);
+  color: var(--color-text-primary);
+  font-family: var(--font-family-sans);
+  font-size: 0.875rem;
+  line-height: 1.6;
   word-break: keep-all;
+  overflow-wrap: anywhere;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3 {
+  line-height: 1.4;
+}
+
+a {
+  color: var(--color-brand-primary);
+  text-underline-offset: 3px;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+ul[role="list"],
+ol[role="list"] {
+  list-style: none;
+}
+
+:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* 화면에는 숨기고 스크린리더에는 읽힌다. */
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link {
+  position: absolute;
+  top: var(--spacing-sm);
+  left: var(--spacing-sm);
+  z-index: 10;
+  padding: var(--spacing-md) var(--spacing-lg);
+  border-radius: var(--radius-md);
+  background: var(--color-brand-primary);
+  color: var(--color-brand-on-primary);
+  font-weight: 700;
+  transform: translateY(-200%);
+}
+
+.skip-link:focus-visible {
+  transform: none;
+}
+
+.page {
+  width: 100%;
+  max-width: var(--content-width);
+  margin: 0 auto;
+  padding: var(--spacing-2xl) var(--spacing-xl) var(--spacing-3xl);
+}
+
+.page:focus {
+  outline: none;
+}
+
+/* 운영체제의 "동작 줄이기" 설정을 따른다. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

@@ -13,3 +13,7 @@ app:
   anonymous-id:
     # 로컬은 http라서 Secure 쿠키를 끈다.
     secure-cookie: false
+  rate-limit:
+    # 로컬에서 반복해서 테스트할 수 있게 IP당 제한을 넉넉히 둔다.
+    per-ip: 1000
+    per-anonymous-id: 1000

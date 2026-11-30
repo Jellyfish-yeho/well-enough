@@ -1,0 +1,42 @@
+.about {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-2xl);
+}
+
+.about h1 {
+  font-family: var(--font-family-serif);
+  font-size: 1.25rem;
+}
+
+.about section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+  padding: var(--spacing-lg);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-surface);
+}
+
+.about h2 {
+  font-size: 1rem;
+}
+
+.about ul,
+.about ol {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xs);
+  padding-left: var(--spacing-xl);
+}
+
+.about a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-target);
+}
+
+.formula {
+  font-weight: 700;
+}
