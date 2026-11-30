@@ -48,15 +48,15 @@ export async function forwardToBackend(
 
   let body: string | undefined;
   if (request.method === "POST") {
-    // 본문을 읽기 전에 크기를 먼저 본다. 큰 요청을 메모리에 올리지 않는다.
     const declaredLength = Number(request.headers.get("content-length") ?? "0");
-    if (declaredLength > MAX_BODY_BYTES) {
+    if (!Number.isFinite(declaredLength) || declaredLength > MAX_BODY_BYTES) {
       return problem(413);
     }
-    body = await request.text();
-    if (new TextEncoder().encode(body).byteLength > MAX_BODY_BYTES) {
+    const limited = await readLimited(request, MAX_BODY_BYTES);
+    if (limited === null) {
       return problem(413);
     }
+    body = limited;
   }
 
   const headers = new Headers({ Accept: "application/json", "X-Proxy-Secret": config.proxySecret });
@@ -100,6 +100,39 @@ export async function forwardToBackend(
     responseHeaders.append("Set-Cookie", setCookie);
   }
   return new Response(upstream.body, { status: upstream.status, headers: responseHeaders });
+}
+
+/**
+ * 본문을 조금씩 읽다가 한도를 넘는 순간 읽기를 멈춘다.
+ * Content-Length가 없거나(청크 전송) 거짓이어도 한도 이상은 메모리에 올리지 않는다.
+ * @returns 한도를 넘으면 null
+ */
+async function readLimited(request: Request, limit: number): Promise<string | null> {
+  if (!request.body) {
+    return "";
+  }
+  const reader = request.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) {
+      break;
+    }
+    total += value.byteLength;
+    if (total > limit) {
+      await reader.cancel();
+      return null;
+    }
+    chunks.push(value);
+  }
+  const bytes = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return new TextDecoder().decode(bytes);
 }
 
 function isSameOrigin(request: Request): boolean {

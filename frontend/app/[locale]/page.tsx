@@ -1,8 +1,14 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { languageAlternates } from "@/i18n/alternates";
 import { resolveLocale } from "@/i18n/locales";
 import button from "@/components/ui/button.module.css";
 import styles from "./page.module.css";
+
+export const metadata: Metadata = {
+  alternates: { languages: languageAlternates("") },
+};
 
 export default async function LandingPage({ params }: PageProps<"/[locale]">) {
   const { locale } = await params;

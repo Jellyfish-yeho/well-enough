@@ -38,7 +38,7 @@ export function TimeQuestion({ labelledBy, describedBy, value, isActivity, showR
   const errorId = `${id}-error`;
   const hintId = `${id}-hint`;
   const presets = isActivity ? ACTIVITY_PRESETS : SITTING_PRESETS;
-  const largeHours = isActivity && !isUnknown && parsed.ok && Number(hours) >= LARGE_HOURS_FOR_ACTIVITY;
+  const largeHours = isActivity && !isUnknown && parsed.ok && parsed.minutes >= LARGE_HOURS_FOR_ACTIVITY * 60;
 
   function update(nextHours: string, nextMinutes: string) {
     setHours(nextHours);
@@ -145,7 +145,7 @@ export function TimeQuestion({ labelledBy, describedBy, value, isActivity, showR
       )}
       {largeHours && (
         <p id={hintId} className={styles.hint} role="status">
-          {t("largeHours", { hours: Number(hours) })}
+          {t("largeHours", { duration: parsed.ok ? formatDuration(parsed.minutes, durationT) : "" })}
         </p>
       )}
 

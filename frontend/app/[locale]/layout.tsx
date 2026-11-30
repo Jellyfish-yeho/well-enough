@@ -32,7 +32,6 @@ export async function generateMetadata({ params }: LayoutProps<"/[locale]">): Pr
   return {
     title: t("title"),
     description: t("description"),
-    alternates: { languages: { ko: "/ko", en: "/en" } },
   };
 }
 

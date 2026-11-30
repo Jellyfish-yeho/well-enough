@@ -27,7 +27,12 @@ export async function submitDiagnosis(
   }
 
   if (response.status === 201) {
-    return { kind: "saved", diagnosis: (await response.json()) as Diagnosis };
+    try {
+      return { kind: "saved", diagnosis: (await response.json()) as Diagnosis };
+    } catch {
+      // 저장은 됐지만 응답을 끝까지 받지 못했다. 결과 주소를 모르므로 연결 오류로 안내한다.
+      return { kind: "network" };
+    }
   }
 
   const problem = await readProblem(response);

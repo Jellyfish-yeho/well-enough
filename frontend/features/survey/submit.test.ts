@@ -53,6 +53,12 @@ describe("submitDiagnosis", () => {
     expect(await submitDiagnosis(REQUEST, respond(502, "not json"))).toEqual({ kind: "unavailable" });
   });
 
+  test("저장 응답 본문을 읽지 못하면 network", async () => {
+    const result = await submitDiagnosis(REQUEST, respond(201, "{broken").mockResolvedValue(new Response("{broken", { status: 201 })));
+
+    expect(result).toEqual({ kind: "network" });
+  });
+
   test("연결이 끊기면 network", async () => {
     const result = await submitDiagnosis(REQUEST, vi.fn<typeof fetch>().mockRejectedValue(new TypeError("fail")));
 

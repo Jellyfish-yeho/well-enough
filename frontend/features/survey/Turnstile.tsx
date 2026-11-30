@@ -106,9 +106,15 @@ export const Turnstile = forwardRef<TurnstileHandle, Props>(function Turnstile({
       />
       <div ref={containerRef} aria-label={t("label")} role="group" />
       {failed && (
-        <p className={styles.error} role="alert">
-          {t("failed")}
-        </p>
+        <div className={styles.unknownBox}>
+          <p className={styles.error} role="alert">
+            {t("failed")}
+          </p>
+          {/* 스크립트 로드에 실패하면 같은 페이지에서는 다시 불러오지 않는다. 답은 임시 저장돼 있어 새로고침해도 남는다. */}
+          <button type="button" className={styles.linkButton} onClick={() => window.location.reload()}>
+            {t("retry")}
+          </button>
+        </div>
       )}
     </div>
   );

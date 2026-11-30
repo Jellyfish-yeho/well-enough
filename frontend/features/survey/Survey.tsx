@@ -63,6 +63,7 @@ function SurveyForm({ locale, siteKey, nonce }: Props) {
   const turnstileRef = useRef<TurnstileHandle>(null);
   const isFirstStep = useRef(true);
   const pendingSubmit = useRef<boolean | null>(null);
+  const verificationFailed = useRef(false);
 
   const { step, answers } = draft;
   const isLastStep = nextStep(step, answers) === null;
@@ -115,6 +116,9 @@ function SurveyForm({ locale, siteKey, nonce }: Props) {
   /** 사람 확인 토큰이 오면 미뤄 둔 제출을 이어서 한다. */
   function handleToken(nextToken: string | null) {
     setToken(nextToken);
+    if (nextToken) {
+      verificationFailed.current = false;
+    }
     if (nextToken && pendingSubmit.current !== null) {
       const dailyTotalConfirmed = pendingSubmit.current;
       pendingSubmit.current = null;
@@ -123,6 +127,7 @@ function SurveyForm({ locale, siteKey, nonce }: Props) {
   }
 
   function handleVerificationError() {
+    verificationFailed.current = true;
     if (pendingSubmit.current !== null) {
       pendingSubmit.current = null;
       setSubmitting(false);
@@ -130,6 +135,11 @@ function SurveyForm({ locale, siteKey, nonce }: Props) {
   }
 
   async function submit(dailyTotalConfirmed: boolean, verifiedToken: string | null = token) {
+    if (!verifiedToken && verificationFailed.current) {
+      // 확인 위젯이 실패한 상태다. 토큰이 오지 않으므로 기다리지 않고 안내한다(위젯 아래에 새로고침 버튼이 있다).
+      setError(t("verification.failed"));
+      return;
+    }
     setSubmitting(true);
     setError(null);
     if (!verifiedToken) {
@@ -199,7 +209,7 @@ function SurveyForm({ locale, siteKey, nonce }: Props) {
           </p>
         )}
         <div className={styles.actions}>
-          <button type="button" className={`${button.button} ${button.secondary}`} onClick={fixAnswers}>
+          <button type="button" className={`${button.button} ${button.secondary}`} onClick={fixAnswers} disabled={submitting}>
             {t("review.fix")}
           </button>
           <button
@@ -298,7 +308,12 @@ function SurveyForm({ locale, siteKey, nonce }: Props) {
 
       <div className={styles.actions}>
         {previous ? (
-          <button type="button" className={`${button.button} ${button.secondary}`} onClick={() => goTo(previous)}>
+          <button
+            type="button"
+            className={`${button.button} ${button.secondary}`}
+            onClick={() => goTo(previous)}
+            disabled={submitting}
+          >
             {t("back")}
           </button>
         ) : (
@@ -315,7 +330,7 @@ function SurveyForm({ locale, siteKey, nonce }: Props) {
       </div>
 
       {Object.keys(answers).length > 0 && (
-        <button type="button" className={styles.linkButton} onClick={restart}>
+        <button type="button" className={styles.linkButton} onClick={restart} disabled={submitting}>
           {t("restart")}
         </button>
       )}

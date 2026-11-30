@@ -99,6 +99,40 @@ describe("forwardToBackend", () => {
     expect(backend).not.toHaveBeenCalled();
   });
 
+  test("길이를 밝히지 않은 큰 본문도 한도에서 읽기를 멈춘다", async () => {
+    const backend = backendReturning(new Response("{}"));
+    let pulled = 0;
+    const endless = new ReadableStream<Uint8Array>({
+      pull(controller) {
+        pulled++;
+        controller.enqueue(new Uint8Array(4096));
+      },
+    });
+    const request = new Request("https://well-enough.test/api/diagnoses", {
+      method: "POST",
+      body: endless,
+      duplex: "half",
+      headers: { host: "well-enough.test", origin: "https://well-enough.test" },
+    } as RequestInit);
+
+    const response = await forwardToBackend(request, ["diagnoses"], CONFIG, backend);
+
+    expect(response.status).toBe(413);
+    expect(pulled).toBeLessThan(10);
+    expect(backend).not.toHaveBeenCalled();
+  });
+
+  test("잘못된 Content-Length는 거절한다", async () => {
+    const response = await forwardToBackend(
+      post("{}", { "content-length": "abc" }),
+      ["diagnoses"],
+      CONFIG,
+      backendReturning(new Response("{}")),
+    );
+
+    expect(response.status).toBe(413);
+  });
+
   test("설정이 없거나 백엔드에 연결하지 못하면 원인을 숨기고 알린다", async () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
 

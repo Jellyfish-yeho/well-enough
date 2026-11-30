@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { languageAlternates } from "@/i18n/alternates";
 import { resolveLocale } from "@/i18n/locales";
 import styles from "./page.module.css";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/about">): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale: resolveLocale(locale), namespace: "meta" });
-  return { title: t("aboutTitle") };
+  return { title: t("aboutTitle"), alternates: { languages: languageAlternates("/about") } };
 }
 
 const SOURCES = {

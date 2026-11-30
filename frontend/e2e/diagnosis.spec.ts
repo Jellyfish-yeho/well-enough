@@ -127,11 +127,42 @@ test("고른 언어와 테마를 기억한다", async ({ page }) => {
   expect(theme).toBe(before === "true" ? "light" : "dark");
 });
 
-test("다른 브라우저의 결과는 볼 수 없다", async ({ page }) => {
-  const response = await page.goto("/ko/result/00000000-0000-4000-8000-000000000000");
+test("저장한 결과는 진단한 브라우저에서만 볼 수 있다", async ({ page, browser }) => {
+  await startFromLanding(page);
+  await answerDays(page, 0);
+  await answerDays(page, 0);
+  await answerDays(page, 0);
+  await answerPreset(page, "8시간");
+  await answerDays(page, 0);
+  await expect(page).toHaveURL(/\/ko\/result\/[0-9a-f-]{36}$/);
+  const resultUrl = page.url();
 
+  const reload = await page.goto(resultUrl);
+  expect(reload?.status()).toBe(200);
+
+  const otherBrowser = await browser.newContext();
+  const otherPage = await otherBrowser.newPage();
+  const response = await otherPage.goto(resultUrl);
   expect(response?.status()).toBe(404);
-  await expect(page.getByRole("heading", { name: "페이지를 찾을 수 없어요" })).toBeVisible();
+  await expect(otherPage.getByRole("heading", { name: "페이지를 찾을 수 없어요" })).toBeVisible();
+  await otherBrowser.close();
+});
+
+test("사람 확인 스크립트가 막혀도 제출이 멈추지 않고 새로고침을 안내한다", async ({ page }) => {
+  await page.route("https://challenges.cloudflare.com/**", (route) => route.abort());
+  await startFromLanding(page);
+  await answerDays(page, 0);
+  await answerDays(page, 0);
+  await answerDays(page, 0);
+  await answerPreset(page, "8시간");
+
+  await expect(page.getByRole("button", { name: "새로고침해서 다시 시도" })).toBeVisible();
+  await answerDays(page, 0);
+
+  await expect(page.getByRole("button", { name: "결과 보기" })).toBeEnabled();
+  await expect(page.getByRole("button", { name: "이전" })).toBeEnabled();
+  await expect(page.getByRole("alert").filter({ hasText: "자동 제출 방지 확인에 실패했어요" }).first()).toBeVisible();
+  await expect(page).toHaveURL(/\/ko\/diagnosis$/);
 });
 
 test("보안 헤더를 붙인다", async ({ request }) => {
