@@ -158,3 +158,12 @@ test("근거 안내, 영어, 다크 모드 화면도 접근성 검사를 통과�
     await expectNoAxeViolations(page);
   }
 });
+
+test("robots.txt는 API와 결과 화면을 수집하지 않게 한다", async ({ request }) => {
+  const response = await request.get("/robots.txt");
+
+  expect(response.status()).toBe(200);
+  const body = await response.text();
+  expect(body).toContain("Disallow: /api/");
+  expect(body).toContain("Disallow: /ko/result/");
+});
